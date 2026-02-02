@@ -1,0 +1,67 @@
+[package]
+name = "video-player"
+version = "0.1.0"
+edition = "2021"
+description = "High-performance video player with GPU rendering and AI plugin support"
+license = "MIT"
+
+[dependencies]
+# Windowing and UI
+winit = "0.30"
+egui = "0.33"
+egui-wgpu = "0.33"
+egui-winit = "0.33"
+
+# GPU rendering (must match egui-wgpu's wgpu version)
+wgpu = { version = "27", features = ["vulkan-portability"] }
+
+# Media (FFmpeg bindings)
+ffmpeg-next = "8"
+
+# Audio output
+cpal = "0.15"
+
+# Concurrency
+crossbeam = "0.8"
+parking_lot = "0.12"
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# File dialog (use GTK3 directly, disable xdg-portal which doesn't work well in WSL2)
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+
+# Async runtime (for wgpu initialization)
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+# Misc
+bytemuck = { version = "1", features = ["derive"] }
+
+# CUDA interop (Phase 2: NVDEC hardware decoding)
+# Note: Uses CUDA 12.0 API. Runtime requires CUDA drivers.
+cudarc = { version = "0.12", features = ["driver", "cuda-12000"], optional = true }
+
+# Raw Vulkan bindings for CUDA-Vulkan memory sharing
+ash = { version = "0.38", optional = true }
+
+# Windows API for CUDA-Vulkan interop security descriptors
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Security", "Win32_System_Memory", "Win32_Foundation"] }
+
+[patch.crates-io]
+ffmpeg-sys-next = { git = "https://github.com/zmwangx/rust-ffmpeg-sys.git" }
+
+[features]
+default = []
+nvdec = ["cudarc", "ash"]
+
+[profile.release]
+opt-level = 3
+
+[profile.dev]
+opt-level = 1
